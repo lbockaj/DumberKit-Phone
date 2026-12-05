@@ -2,6 +2,7 @@
 <!--
   A call history row. DumberKit: plain nested LinearLayouts instead of Fossify's ConstraintLayout, whose ratio
   constraints measured every row several times (~40 ms a row on a slow keypad phone, the history showed up late).
+  Compact: no photo, small paddings, so more calls fit on the small screen.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -12,23 +13,20 @@
     android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingTop="@dimen/medium_margin"
-    android:paddingBottom="@dimen/medium_margin">
+    android:paddingHorizontal="@dimen/dpad_list_row_padding_horizontal"
+    android:paddingVertical="@dimen/dpad_list_row_padding_vertical">
 
     <ImageView
         android:id="@+id/item_recents_image"
         android:layout_width="@dimen/normal_icon_size"
         android:layout_height="@dimen/normal_icon_size"
-        android:layout_marginStart="@dimen/normal_margin"
-        android:layout_marginEnd="@dimen/small_margin"
         android:padding="@dimen/small_margin"
-        android:src="@drawable/ic_person_vector" />
+        android:src="@drawable/ic_person_vector"
+        android:visibility="gone" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/small_margin"
-        android:layout_marginEnd="@dimen/small_margin"
         android:layout_weight="1"
         android:orientation="vertical">
 

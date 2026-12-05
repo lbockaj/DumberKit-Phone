@@ -11,4 +11,5 @@
     <string name="no_previous_calls">Cap de sonada precedenta es pas estat trobada</string>
     <string name="could_not_access_the_call_history">Impossible d\'accedir a l\'istoric de las sonadas</string>
     <string name="request_access">Demanda d’accès</string>
+    <string name="show_phone_numbers">Afichar los numèros de telefòn</string>
 </resources>

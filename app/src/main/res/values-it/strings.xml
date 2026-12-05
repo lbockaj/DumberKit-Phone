@@ -77,4 +77,5 @@
     <string name="call_notification_channel">Stato della chiamata</string>
     <string name="call_notification_channel_high_priority">Stato della chiamata (priorità elevata)</string>
     <string name="calling_accounts">Account di chiamata</string>
+    <string name="show_phone_numbers">Mostra i numeri di telefono</string>
 </resources>

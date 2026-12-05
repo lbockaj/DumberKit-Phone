@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.appcompat.widget.PopupMenu
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.SimpleItemAnimator
@@ -577,10 +578,12 @@ class RecentCallsAdapter(
                     text = location
                     setTextColor(textColor)
                     setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize * 0.8f)
+                    // never the own country: it was shown until the contacts were loaded and then hidden for the
+                    // numbers of contacts, so it blinked for a few seconds after the start
                     beVisibleIf(
                         phoneNumber != null
                                 && phoneNumber.countryCodeSource != Phonenumber.PhoneNumber.CountryCodeSource.FROM_DEFAULT_COUNTRY
-                                && (location != locale.displayCountry || matchingContact == null)
+                                && location != locale.displayCountry
                     )
                 }
 
@@ -593,7 +596,10 @@ class RecentCallsAdapter(
                     itemRecentsSimId.text = call.simID.toString()
                 }
 
-                SimpleContactsHelper(root.context).loadContactImage(call.photoUri, itemRecentsImage, call.name)
+                // the compact rows have no photo
+                if (itemRecentsImage.isVisible) {
+                    SimpleContactsHelper(root.context).loadContactImage(call.photoUri, itemRecentsImage, call.name)
+                }
 
                 itemRecentsImage.apply {
                     if (profileIconClick != null) {

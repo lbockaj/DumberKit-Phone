@@ -77,4 +77,5 @@
     <string name="call_notification_channel_high_priority">Oproepstatus (hoge prioriteit)</string>
     <string name="call_notification_channel">Oproepstatus</string>
     <string name="calling_accounts">Oproepaccounts</string>
+    <string name="show_phone_numbers">Telefoonnummers tonen</string>
 </resources>

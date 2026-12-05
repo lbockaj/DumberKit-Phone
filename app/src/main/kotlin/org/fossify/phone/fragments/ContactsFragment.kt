@@ -1,5 +1,7 @@
 package org.fossify.phone.fragments
 
+import org.fossify.phone.helpers.matchesT9
+import org.fossify.phone.helpers.LetterHeaders
 import android.content.Context
 import android.util.AttributeSet
 import org.fossify.commons.adapters.MyRecyclerViewAdapter
@@ -137,6 +139,10 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
                     binding.fragmentList.adapter = this
                 }
 
+                if (binding.fragmentList.itemDecorationCount == 0) {
+                    binding.fragmentList.addItemDecoration(LetterHeaders())
+                }
+
                 if (context.areSystemAnimationsEnabled) {
                     binding.fragmentList.scheduleLayoutAnimation()
                 }
@@ -161,6 +167,7 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
         val shouldNormalize = fixedText.normalizeString() == fixedText
         val filtered = allContacts.filter { contact ->
             getProperText(contact.getNameToDisplay(), shouldNormalize).contains(fixedText, true) ||
+                contact.getNameToDisplay().matchesT9(fixedText) ||
                 getProperText(contact.nickname, shouldNormalize).contains(fixedText, true) ||
                 (fixedText.toLongOrNull() != null && contact.doesContainPhoneNumber(fixedText, true)) ||
                 contact.emails.any { it.value.contains(fixedText, true) } ||
@@ -173,8 +180,13 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
         } as ArrayList
 
         filtered.sortBy {
-            val nameToDisplay = it.getNameToDisplay()
-            !getProperText(nameToDisplay, shouldNormalize).startsWith(fixedText, true) && !nameToDisplay.contains(fixedText, true)
+            // names (or one of their words) starting with the text first, then names containing it, then other matches
+            val name = getProperText(it.getNameToDisplay(), shouldNormalize)
+            when {
+                name.split(' ').any { word -> word.startsWith(fixedText, true) } || it.getNameToDisplay().matchesT9(fixedText) -> 0
+                name.contains(fixedText, true) -> 1
+                else -> 2
+            }
         }
 
         binding.fragmentPlaceholder.beVisibleIf(filtered.isEmpty())

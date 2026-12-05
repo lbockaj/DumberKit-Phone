@@ -36,4 +36,9 @@ const val DIALPAD_TONE_LENGTH_MS = 150L // The length of DTMF tones in milliseco
 
 // DumberKit
 const val DPAD_TOUCH_ENABLED = "dpad_touch_enabled"
+const val DPAD_DIGIT_SEARCH = "dpad_digit_search_mode"
+
+// how the search field types: letters (Traditional T9 ABC) or digits (123), also after a digit key in the contacts tab
+const val DIGIT_SEARCH_TEXT = 0
+const val DIGIT_SEARCH_NUMBERS = 1
 const val DPAD_SCREEN_OFF_ASKED = "dpad_screen_off_asked"

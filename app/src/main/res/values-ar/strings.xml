@@ -77,4 +77,5 @@
     <string name="call_notification_channel">حالة المكالمة</string>
     <string name="call_notification_channel_high_priority">حالة المكالمة (أولوية عالية)</string>
     <string name="calling_accounts">حسابات المكالمة</string>
+    <string name="show_phone_numbers">إظهار أرقام الهواتف</string>
 </resources>

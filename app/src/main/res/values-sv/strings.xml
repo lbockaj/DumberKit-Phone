@@ -77,4 +77,5 @@
     <string name="call_notification_channel_high_priority">Samtalsstatus (hög prioritet)</string>
     <string name="calling_accounts">Konton för samtal</string>
     <string name="faq_2_text">På grund av systembegränsningar går det bara att ringa nödsamtal via systemets standardtelefonapp. För att säkerställa att nödsamtal fungerar korrekt måste du låta systemappen vara installerad och aktiverad.</string>
+    <string name="show_phone_numbers">Visa telefonnummer</string>
 </resources>

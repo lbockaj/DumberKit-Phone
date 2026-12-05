@@ -77,4 +77,5 @@
     <string name="call_notification_channel">Status volania</string>
     <string name="call_notification_channel_high_priority">Status volania (dôležité)</string>
     <string name="calling_accounts">Volacie účty</string>
+    <string name="show_phone_numbers">Zobraziť telefónne čísla</string>
 </resources>

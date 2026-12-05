@@ -25,6 +25,9 @@ import org.fossify.commons.FossifyApp
 import org.fossify.commons.activities.CustomizationActivity
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.baseConfig
+import org.fossify.commons.R as CommonsR
+import org.fossify.commons.extensions.isAutoTheme
+import org.fossify.commons.extensions.isSystemInDarkMode
 import org.fossify.commons.extensions.getAppIconColors
 import org.fossify.commons.extensions.toggleAppIconColor
 import org.fossify.commons.helpers.appIconColorStrings
@@ -33,6 +36,7 @@ import org.fossify.commons.extensions.setFillWithStroke
 import org.fossify.commons.helpers.IS_SYSTEM_THEME_ENABLED
 import org.fossify.commons.helpers.ON_CLICK_VIEW_CONTACT
 import org.fossify.commons.helpers.PREFS_KEY
+import org.fossify.commons.helpers.SHOW_PHONE_NUMBERS
 import org.fossify.commons.helpers.SIDELOADING_FALSE
 import org.fossify.commons.views.MyAppBarLayout
 import org.fossify.phone.helpers.applyDpadFocusHighlight
@@ -42,6 +46,7 @@ import org.fossify.phone.helpers.removeModdedAppWarning
 
 // Commons' preference key of "On contact click"
 private const val ON_CONTACT_CLICK_KEY = "on_contact_click"
+private const val PHONE_NUMBERS_DEFAULT_SET = "dpad_phone_numbers_default_set"
 
 class App : FossifyApp() {
 
@@ -51,6 +56,7 @@ class App : FossifyApp() {
         baseConfig.wasOrangeIconChecked = true
         useSystemThemeByDefault()
         openContactOnClickByDefault()
+        hidePhoneNumbersByDefault()
         syncLauncherIconColor()
         warmUpLibraries()
         if (hasPermission(PERMISSION_READ_CALL_LOG)) {
@@ -75,7 +81,10 @@ class App : FossifyApp() {
                 }
             }
 
-            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+                // runs inside the screen's own onCreate, before it sets up its themes
+                applyAutoThemeColors()
+            }
             override fun onActivityStarted(activity: Activity) {
                 // shown by Commons in the screen's onCreate, see ModdedAppWarning.kt
                 activity.removeModdedAppWarning()
@@ -227,6 +236,16 @@ class App : FossifyApp() {
         }
     }
 
+    /** Only the names in the contact lists, the phone numbers under them can be turned on in the settings. */
+    private fun hidePhoneNumbersByDefault() {
+        val prefs = getSharedPreferences(PREFS_KEY, MODE_PRIVATE)
+        // test builds stored "on" before the setting got its own row, reset that once
+        if (!prefs.contains(SHOW_PHONE_NUMBERS) || !prefs.getBoolean(PHONE_NUMBERS_DEFAULT_SET, false)) {
+            baseConfig.showPhoneNumbers = false
+            prefs.edit().putBoolean(PHONE_NUMBERS_DEFAULT_SET, true).apply()
+        }
+    }
+
     /**
      * The phone number library (a big metadata load, used for the country of foreign numbers in the call history) and
      * the image loader start up in the background right away, not while the first rows of the history are drawn.
@@ -275,5 +294,17 @@ class App : FossifyApp() {
         packageManager.getActivityInfo(component, PackageManager.MATCH_DISABLED_COMPONENTS).enabled
     } catch (e: PackageManager.NameNotFoundException) {
         false
+    }
+
+    /**
+     * The "Auto light / dark" theme colors follow the system's dark mode. Commons does this in its splash screen, which
+     * the launcher skips for a faster start.
+     */
+    private fun applyAutoThemeColors() {
+        if (isAutoTheme()) {
+            val dark = isSystemInDarkMode()
+            baseConfig.textColor = getColor(if (dark) CommonsR.color.theme_dark_text_color else CommonsR.color.theme_light_text_color)
+            baseConfig.backgroundColor = getColor(if (dark) CommonsR.color.theme_dark_background_color else CommonsR.color.theme_light_background_color)
+        }
     }
 }

@@ -10,6 +10,7 @@ import android.util.TypedValue
 import android.view.*
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -17,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
 import com.bumptech.glide.Glide
 import org.fossify.commons.adapters.MyRecyclerViewAdapter
+import org.fossify.commons.databinding.ItemContactWithNumberBinding
 import org.fossify.commons.databinding.ItemContactWithoutNumberBinding
 import org.fossify.commons.databinding.ItemContactWithoutNumberGridBinding
 import org.fossify.commons.dialogs.ConfirmationDialog
@@ -60,7 +62,11 @@ class ContactsAdapter(
     ItemTouchHelperContract, MyRecyclerView.MyZoomListener {
 
     private var textToHighlight = highlightText
+
+    /** Showing search results, not the whole list in its order. */
+    val isFiltered get() = textToHighlight.isNotEmpty()
     var fontSize: Float = activity.getTextSize()
+    private val showPhoneNumbers = activity.config.showPhoneNumbers
     private var touchHelper: ItemTouchHelper? = null
     private var startReorderDragListener: StartReorderDragListener? = null
     var onDragEndListener: (() -> Unit)? = null
@@ -146,7 +152,7 @@ class ContactsAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val binding = Binding.getByItemViewType(viewType).inflate(layoutInflater, parent, false)
+        val binding = Binding.getByItemViewType(viewType, showPhoneNumbers).inflate(layoutInflater, parent, false)
         return createViewHolder(binding.root)
     }
 
@@ -158,7 +164,7 @@ class ContactsAdapter(
         val contact = contacts[position]
         holder.bindView(contact, true, allowLongClick) { itemView, _ ->
             val viewType = getItemViewType(position)
-            setupView(Binding.getByItemViewType(viewType).bind(itemView), contact, holder)
+            setupView(Binding.getByItemViewType(viewType, showPhoneNumbers).bind(itemView), contact, holder)
         }
 
         // keypad phones: holding OK shows the contact's actions (instead of the touch multi-select mode), like in
@@ -452,7 +458,7 @@ class ContactsAdapter(
     override fun onViewRecycled(holder: ViewHolder) {
         super.onViewRecycled(holder)
         if (!activity.isDestroyed && !activity.isFinishing) {
-            Binding.getByItemViewType(holder.itemViewType).bind(holder.itemView).apply {
+            Binding.getByItemViewType(holder.itemViewType, showPhoneNumbers).bind(holder.itemView).apply {
                 Glide.with(activity).clear(itemContactImage)
             }
         }
@@ -516,6 +522,18 @@ class ContactsAdapter(
                 }
             }
 
+            itemContactNumber?.apply {
+                // the number the search matched, else the first one
+                val digits = textToHighlight.filter { it.isDigit() }
+                val phoneNumber = contact.phoneNumbers.firstOrNull { digits.isNotEmpty() && it.normalizedNumber.contains(digits) }
+                    ?: contact.phoneNumbers.firstOrNull()
+                val value = phoneNumber?.value.orEmpty()
+                val numberText = if (activity.config.formatPhoneNumbers) value.formatPhoneNumber() else value
+                text = if (digits.isEmpty()) numberText else numberText.highlightTextPart(digits, properPrimaryColor, false, true)
+                setTextColor(textColor)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.8f)
+            }
+
             if (enableDrag && textToHighlight.isEmpty()) {
                 dragHandleIcon.apply {
                     beVisibleIf(selectedKeys.isNotEmpty())
@@ -534,7 +552,8 @@ class ContactsAdapter(
                 }
             }
 
-            if (!activity.isDestroyed) {
+            // the compact list rows have no photo
+            if (!activity.isDestroyed && itemContactImage.isVisible) {
                 SimpleContactsHelper(root.context).loadContactImage(contact.photoUri, itemContactImage, contact.getNameToDisplay())
             }
         }
@@ -586,9 +605,10 @@ class ContactsAdapter(
 
     private sealed interface Binding {
         companion object {
-            fun getByItemViewType(viewType: Int): Binding {
-                return when (viewType) {
-                    VIEW_TYPE_GRID -> ItemContactGrid
+            fun getByItemViewType(viewType: Int, showPhoneNumbers: Boolean): Binding {
+                return when {
+                    viewType == VIEW_TYPE_GRID -> ItemContactGrid
+                    showPhoneNumbers -> ItemContactWithNumber
                     else -> ItemContact
                 }
             }
@@ -608,6 +628,16 @@ class ContactsAdapter(
             }
         }
 
+        data object ItemContactWithNumber : Binding {
+            override fun inflate(layoutInflater: LayoutInflater, viewGroup: ViewGroup, attachToRoot: Boolean): ItemViewBinding {
+                return ItemContactWithNumberBindingAdapter(ItemContactWithNumberBinding.inflate(layoutInflater, viewGroup, attachToRoot))
+            }
+
+            override fun bind(view: View): ItemViewBinding {
+                return ItemContactWithNumberBindingAdapter(ItemContactWithNumberBinding.bind(view))
+            }
+        }
+
         data object ItemContact : Binding {
             override fun inflate(layoutInflater: LayoutInflater, viewGroup: ViewGroup, attachToRoot: Boolean): ItemViewBinding {
                 return ItemContactBindingAdapter(ItemContactWithoutNumberBinding.inflate(layoutInflater, viewGroup, attachToRoot))
@@ -624,6 +654,7 @@ class ContactsAdapter(
         val itemContactImage: ImageView
         val itemContactFrame: ConstraintLayout
         val dragHandleIcon: ImageView
+        val itemContactNumber: TextView? get() = null
     }
 
     private class ItemContactGridBindingAdapter(val binding: ItemContactWithoutNumberGridBinding) : ItemViewBinding {
@@ -631,6 +662,16 @@ class ContactsAdapter(
         override val itemContactImage = binding.itemContactImage
         override val itemContactFrame = binding.itemContactFrame
         override val dragHandleIcon = binding.dragHandleIcon
+
+        override fun getRoot(): View = binding.root
+    }
+
+    private class ItemContactWithNumberBindingAdapter(val binding: ItemContactWithNumberBinding) : ItemViewBinding {
+        override val itemContactName = binding.itemContactName
+        override val itemContactImage = binding.itemContactImage
+        override val itemContactFrame = binding.itemContactFrame
+        override val dragHandleIcon = binding.dragHandleIcon
+        override val itemContactNumber = binding.itemContactNumber
 
         override fun getRoot(): View = binding.root
     }

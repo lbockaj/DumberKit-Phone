@@ -77,4 +77,5 @@
     <string name="call_notification_channel">Състояние на обаждането</string>
     <string name="call_notification_channel_high_priority">Състояние на обаждането (приоритетно)</string>
     <string name="calling_accounts">Профили за обаждания</string>
+    <string name="show_phone_numbers">Показване на телефонните номера</string>
 </resources>

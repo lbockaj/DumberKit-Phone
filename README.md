@@ -30,7 +30,7 @@ starts at its first row.
 
 | Key | What it does |
 | --- | --- |
-| **0–9** | Start dialing a number with that digit |
+| **0–9** | Call history: start dialing a number with that digit · Contacts, Favorites: open the search with that key |
 | **Call** (green key) | Call the selected call or contact (nothing selected: the dialer) |
 | **OK** | Call history: call back · Contacts: open the contact in DumberKit Contacts |
 | **Hold OK** | Actions: call, send SMS, add to / remove from favorites, edit, block, delete… |
@@ -41,7 +41,9 @@ starts at its first row.
 | **Back** | Jump to the first row; Back again leaves the app |
 
 Search, **Ab** and **\*** always look for contacts. Started from the call history, the history stays on screen while
-you type or pick a letter, and the contacts show up once you confirm with **OK**.
+you type or pick a letter, and the contacts show up once you confirm with **OK**. The search field types letters
+(Traditional T9 in ABC mode); with *Settings → Search when a number key is pressed → Numbers* it types digits, and
+`5646` finds John (the letters on the keys) and phone numbers containing it.
 
 ### Dialing
 

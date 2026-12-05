@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.1.0] - 2026-12-05
+### Added
+- Contacts and favorites tabs: a number key opens the search, Settings → "Search when a number key is pressed" picks
+  Text (the keyboard types the key's letter) or Numbers (the search field types digits, 5646 finds John); in the call
+  history a number key still starts dialing
+- The search finds names by their keypad digits too
+- The contact list is split by first letters
+- Settings → "Show phone numbers" under the names in the contact lists (off by default)
+- The first starts after installing or updating are as fast as the later ones (baseline profile)
+### Changed
+- New app icon: a plain handset
+- Compact rows without photos in the call history and the contact lists
+- No app icon over the whole screen while the app starts
+- Search results: names starting with the text first
+### Fixed
+- The call history crashed at every start in time zones east of UTC (e.g. UTC+8) when a day's newest call was made
+  early in the morning
+- A dialog opened right at the start (the full-screen notification permission) shows the focused button right away;
+  the frame of the focused dialog button has the app's color
+- The own country no longer shows for a few seconds after the start next to calls of contacts
+- Closing the search no longer flashes the focus on the top bar
+
 ## [1.0.1] - 2026-10-16
 ### Fixed
 - The app crashed right after its first start on systems without Android's page for full-screen notifications

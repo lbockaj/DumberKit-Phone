@@ -9,6 +9,8 @@ import org.fossify.commons.extensions.beGone
 
 import org.fossify.phone.helpers.dpadCompactTopBar
 import org.fossify.phone.helpers.applyTouchInputSetting
+import org.fossify.phone.helpers.DIGIT_SEARCH_NUMBERS
+import org.fossify.phone.helpers.DIGIT_SEARCH_TEXT
 import org.fossify.phone.receivers.ScreenOffAdminReceiver
 import org.fossify.phone.extensions.requestScreenOffAdmin
 import android.app.admin.DevicePolicyManager
@@ -130,7 +132,9 @@ class SettingsActivity : SimpleActivity() {
         setupDialPadOpen()
         setupGroupSubsequentCalls()
         setupStartNameWithSurname()
+        setupShowPhoneNumbers()
         setupTouchInput()
+        setupDigitSearch()
         setupScreenOff()
         setupFormatPhoneNumbers()
         setupDialpadVibrations()
@@ -358,12 +362,41 @@ class SettingsActivity : SimpleActivity() {
         }
     }
 
+    private fun setupDigitSearch() {
+        binding.settingsDigitSearch.text = getDigitSearchText()
+        binding.settingsDigitSearchHolder.setOnClickListener {
+            val items = arrayListOf(
+                RadioItem(DIGIT_SEARCH_TEXT, getString(R.string.dpad_digit_search_text)),
+                RadioItem(DIGIT_SEARCH_NUMBERS, getString(R.string.dpad_digit_search_numbers))
+            )
+
+            DpadRadioGroupDialog(this@SettingsActivity, items, config.dpadDigitSearch) {
+                config.dpadDigitSearch = it as Int
+                binding.settingsDigitSearch.text = getDigitSearchText()
+            }
+        }
+    }
+
+    private fun getDigitSearchText() = getString(
+        if (config.dpadDigitSearch == DIGIT_SEARCH_NUMBERS) R.string.dpad_digit_search_numbers else R.string.dpad_digit_search_text
+    )
+
     private fun setupStartNameWithSurname() {
         binding.apply {
             settingsStartNameWithSurname.isChecked = config.startNameWithSurname
             settingsStartNameWithSurnameHolder.setOnClickListener {
                 settingsStartNameWithSurname.toggle()
                 config.startNameWithSurname = settingsStartNameWithSurname.isChecked
+            }
+        }
+    }
+
+    private fun setupShowPhoneNumbers() {
+        binding.apply {
+            settingsShowPhoneNumbers.isChecked = config.showPhoneNumbers
+            settingsShowPhoneNumbersHolder.setOnClickListener {
+                settingsShowPhoneNumbers.toggle()
+                config.showPhoneNumbers = settingsShowPhoneNumbers.isChecked
             }
         }
     }

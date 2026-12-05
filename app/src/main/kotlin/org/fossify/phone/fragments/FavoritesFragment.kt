@@ -1,5 +1,6 @@
 package org.fossify.phone.fragments
 
+import org.fossify.phone.helpers.matchesT9
 import android.content.Context
 import android.util.AttributeSet
 import com.google.gson.Gson
@@ -200,9 +201,11 @@ class FavoritesFragment(context: Context, attributeSet: AttributeSet) : MyViewPa
     override fun onSearchQueryChanged(text: String) {
         val fixedText = text.trim().replace("\\s+".toRegex(), " ")
         val contacts = allContacts.filter {
-            it.name.contains(fixedText, true) || (text.toLongOrNull() != null && it.doesContainPhoneNumber(fixedText))
-        }.sortedByDescending {
-            it.name.startsWith(fixedText, true)
+            it.name.contains(fixedText, true) || it.getNameToDisplay().matchesT9(fixedText) ||
+                (text.toLongOrNull() != null && it.doesContainPhoneNumber(fixedText))
+        }.sortedBy {
+            // names (or one of their words) starting with the text first
+            !(it.name.split(' ').any { word -> word.startsWith(fixedText, true) } || it.getNameToDisplay().matchesT9(fixedText))
         }.toMutableList() as ArrayList<Contact>
 
         binding.fragmentPlaceholder.beVisibleIf(contacts.isEmpty())

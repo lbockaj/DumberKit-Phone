@@ -16,6 +16,8 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.LocaleList
 import android.os.Looper
+import android.os.SystemClock
+import android.text.InputType
 import android.provider.Settings
 import android.telecom.Call
 import android.view.KeyEvent
@@ -64,6 +66,8 @@ import org.fossify.phone.fragments.FavoritesFragment
 import org.fossify.phone.fragments.MyViewPagerFragment
 import org.fossify.phone.fragments.RecentsFragment
 import org.fossify.phone.helpers.CallManager
+import org.fossify.phone.helpers.DIGIT_SEARCH_NUMBERS
+import org.fossify.phone.helpers.dpadLetter
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.helpers.applyDpadFocusHighlight
 import org.fossify.phone.helpers.dpadPopupMenu
@@ -87,6 +91,7 @@ class MainActivity : SimpleActivity() {
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
     private var storedShowTabs = 0
+    private var storedShowPhoneNumbers = false
     private var storedFontSize = 0
     private var storedStartNameWithSurname = false
     private var focusListOnStart = true
@@ -142,7 +147,7 @@ class MainActivity : SimpleActivity() {
             startActivity(CallActivity.getStartIntent(this))
         }
 
-        if (storedShowTabs != config.showTabs) {
+        if (storedShowTabs != config.showTabs || (storedShowPhoneNumbers != config.showPhoneNumbers && !isFirstResume)) {
             config.lastUsedViewPagerPage = 0
             finish()
             startActivity(intent)
@@ -195,6 +200,7 @@ class MainActivity : SimpleActivity() {
     override fun onPause() {
         super.onPause()
         storedShowTabs = config.showTabs
+        storedShowPhoneNumbers = config.showPhoneNumbers
         storedStartNameWithSurname = config.startNameWithSurname
         storedFontSize = config.fontSize
         config.lastUsedViewPagerPage = binding.viewPager.currentItem
@@ -370,7 +376,7 @@ class MainActivity : SimpleActivity() {
         return true
     }
 
-    private fun openSearch() {
+    private fun openSearch(onKeyboardShown: () -> Unit = {}) {
         searchFromHistory = getCurrentFragment() is RecentsFragment && visibleTabs(config.showTabs).contains(TAB_CONTACTS)
         if (!isSearchOpen) {
             getAllFragments().forEach { it?.finishActMode() }
@@ -379,9 +385,15 @@ class MainActivity : SimpleActivity() {
         }
 
         binding.mainSearchInput.apply {
+            // by numbers the keyboard types digits (Traditional T9 switches to 123), as text letters by letter (ABC)
+            inputType = if (config.dpadDigitSearch == DIGIT_SEARCH_NUMBERS) {
+                InputType.TYPE_CLASS_PHONE
+            } else {
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            }
             setText("")
             moveFocusOutOfList { requestFocus() }
-            showSearchKeyboard(this)
+            showSearchKeyboard(this, onShown = onKeyboardShown)
         }
         if (!searchFromHistory) {
             getCurrentFragment()?.onSearchQueryChanged("")
@@ -389,7 +401,7 @@ class MainActivity : SimpleActivity() {
     }
 
     /** Connects the phone's keyboard (e.g. Traditional T9) right away, so it's active before the first key press. */
-    private fun showSearchKeyboard(input: EditText, attemptsLeft: Int = 10) {
+    private fun showSearchKeyboard(input: EditText, attemptsLeft: Int = 10, onShown: () -> Unit = {}) {
         input.postDelayed({
             if (!isSearchOpen || isDestroyed) {
                 return@postDelayed
@@ -398,8 +410,10 @@ class MainActivity : SimpleActivity() {
             val inputMethodManager = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
             if (!input.hasWindowFocus() || !inputMethodManager.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)) {
                 if (attemptsLeft > 0) {
-                    showSearchKeyboard(input, attemptsLeft - 1)
+                    showSearchKeyboard(input, attemptsLeft - 1, onShown)
                 }
+            } else {
+                onShown()
             }
         }, 50)
     }
@@ -411,14 +425,40 @@ class MainActivity : SimpleActivity() {
 
         hideKeyboardKeepingFocus()
         searchFromHistory = false
+        // a row redrawn with the full list lost the focus to the top bar: the pager holds it (without a frame, no row
+        // can take it) until the full list is back
+        holdFocusInEmptyTab()
+        binding.viewPager.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         binding.mainSearchInput.setText("")
         binding.mainSearchBar.beGone()
         binding.mainToolbar.beVisible()
         getAllFragments().forEach { it?.onSearchClosed() }
         binding.root.post {
+            binding.viewPager.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
             if (!focusCurrentList()) {
                 binding.mainSearch.requestFocus()
             }
+        }
+    }
+
+    /**
+     * A digit pressed in the contacts or favorites tab opens the search and passes the key on to the phone's keyboard
+     * once it's connected, so it types its letter, or the digit itself when searching by numbers (see openSearch).
+     */
+    private fun openSearchWithKey(keyCode: Int) {
+        openSearch {
+            // the keyboard was just connected, give it a moment to start taking keys
+            binding.mainSearchInput.postDelayed({
+                if (isSearchOpen && currentFocus == binding.mainSearchInput) {
+                    val time = SystemClock.uptimeMillis()
+                    try {
+                        window.injectInputEvent(KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode, 0))
+                        window.injectInputEvent(KeyEvent(time, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, keyCode, 0))
+                    } catch (ignored: Throwable) {
+                        // not available on this Android version: the search just opens
+                    }
+                }
+            }, 100)
         }
     }
 
@@ -455,7 +495,7 @@ class MainActivity : SimpleActivity() {
         val firstPositions = LinkedHashMap<String, Int>()
         when (val adapter = list.adapter) {
             is ContactsAdapter -> adapter.contacts.forEachIndexed { index, contact ->
-                firstPositions.putIfAbsent(letterOf(contact.getFirstLetter()), index)
+                firstPositions.putIfAbsent(contact.dpadLetter(), index)
             }
 
             is RecentCallsAdapter -> adapter.currentList.forEachIndexed { index, item ->
@@ -753,10 +793,17 @@ class MainActivity : SimpleActivity() {
             return true
         }
 
-        // a digit anywhere starts dialing with it; the dialer gets the next keys
+        // a digit in the call history starts dialing with it (the dialer gets the next keys), in the contacts and
+        // favorites it searches (see openSearchWithKey)
         if (!inEditText && event.keyCode in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9) {
-            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-                launchDialpad(('0' + (event.keyCode - KeyEvent.KEYCODE_0)).toString())
+            val inContacts = getCurrentFragment().let { it is ContactsFragment || it is FavoritesFragment }
+            if (!inContacts) {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                    launchDialpad(('0' + (event.keyCode - KeyEvent.KEYCODE_0)).toString())
+                }
+            } else if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
+                // the search opens on key up, else the key up would reach the keyboard without its key down
+                openSearchWithKey(event.keyCode)
             }
             return true
         }
@@ -1029,6 +1076,7 @@ class MainActivity : SimpleActivity() {
 
         binding.mainTabsHolder.beGoneIf(binding.mainTabsHolder.tabCount == 1)
         storedShowTabs = config.showTabs
+        storedShowPhoneNumbers = config.showPhoneNumbers
         storedStartNameWithSurname = config.startNameWithSurname
         storedFontSize = config.fontSize
     }

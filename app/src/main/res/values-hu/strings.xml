@@ -77,4 +77,5 @@
     <string name="call_notification_channel">Hívásállapot</string>
     <string name="call_notification_channel_high_priority">Hívásállapot (magas prioritás)</string>
     <string name="calling_accounts">Hívási fiókok</string>
+    <string name="show_phone_numbers">Telefonszámok megjelenítése</string>
 </resources>

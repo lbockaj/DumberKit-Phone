@@ -74,4 +74,5 @@
     <string name="faq_2_title">Mengapa panggilan darurat tidak berfungsi dengan baik?</string>
     <string name="faq_2_text">Karena pembatasan sistem, panggilan darurat hanya dapat dilakukan melalui aplikasi dialer atau telepon bawaan sistem Anda. Untuk memastikan panggilan darurat berfungsi dengan baik, Anda perlu mempertahankan aplikasi sistem terpasang dan aktif.</string>
     <string name="faq_3_title">Kenapa beberapa kontak saya hilang dari aplikasi?</string>
+    <string name="show_phone_numbers">Tampilkan nomor telepon</string>
 </resources>

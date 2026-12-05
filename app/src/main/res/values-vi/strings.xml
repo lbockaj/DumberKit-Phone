@@ -77,4 +77,5 @@
     <string name="faq_3_title">Tại sao một số liên hệ của tôi không thấy trên ứng dụng?</string>
     <string name="faq_3_text">Fossify Phone chỉ hiển thị các liên hệ đã liên kết số điện thoại. Các liên hệ không có số điện thoại sẽ không được hiển thị trong ứng dụng.</string>
     <string name="calling_accounts">Tài khoản cuộc gọi</string>
+    <string name="show_phone_numbers">Hiển thị số điện thoại</string>
 </resources>

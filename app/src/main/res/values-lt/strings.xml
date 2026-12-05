@@ -54,4 +54,5 @@
     <string name="disable_proximity_sensor">Skambučių metu išjungti artumo jutiklį</string>
     <string name="disable_swipe_to_answer">Atsiliepiant į įeinančius skambučius perbraukimą pakeiskite paspaudimu</string>
     <string name="show_incoming_calls_full_screen">Visada rodykite įeinančius skambučius per visą ekraną</string>
+    <string name="show_phone_numbers">Rodyti telefono numerius</string>
 </resources>

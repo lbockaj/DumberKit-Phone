@@ -77,4 +77,5 @@
     <string name="faq_2_text">Zaradi sistemskih omejitev je mogoče klice v sili opravljati samo prek privzetega sistema za klicanje ali telefonske aplikacije. Da bi klici v sili delovali pravilno, morate imeti sistemsko aplikacijo nameščeno in omogočeno.</string>
     <string name="faq_3_title">Zakaj nekateri moji stiki manjkajo v aplikaciji?</string>
     <string name="faq_3_text">Fossify Phone prikazuje samo stike, ki imajo povezano telefonsko številko. Stiki brez telefonske številke v aplikaciji niso prikazani.</string>
+    <string name="show_phone_numbers">Prikaži telefonske številke</string>
 </resources>

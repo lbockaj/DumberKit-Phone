@@ -77,4 +77,5 @@
     <string name="call_notification_channel">סטטוס שיחה</string>
     <string name="call_notification_channel_high_priority">סטטוס שיחה (עדיפות גבוהה)</string>
     <string name="calling_accounts">חשבונות שיחות</string>
+    <string name="show_phone_numbers">הצג מספרי טלפון</string>
 </resources>

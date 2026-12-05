@@ -77,4 +77,5 @@
     <string name="call_notification_channel">Estat de la trucada</string>
     <string name="call_notification_channel_high_priority">Estat de la trucada (alta prioritat)</string>
     <string name="calling_accounts">Comptes de trucades</string>
+    <string name="show_phone_numbers">Mostra els números de telèfon</string>
 </resources>

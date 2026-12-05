@@ -68,6 +68,9 @@
     <string name="dpad_ringing_silenced">Silenced · Back again hides the screen</string>
     <string name="dpad_key_incoming_red">Silence the ringing (Android does this with the red / power key)</string>
     <string name="dpad_touch_input">Allow touch input</string>
+    <string name="dpad_digit_search">Search when a number key is pressed</string>
+    <string name="dpad_digit_search_text">Text</string>
+    <string name="dpad_digit_search_numbers">Numbers</string>
     <string name="dpad_screen_off_admin_description">Turns the screen off during a call (2 seconds after it starts, and with the green key), so the ear can\'t touch anything; this phone has no proximity sensor. The app uses no other admin rights.</string>
     <string name="dpad_screen_off_setting">Turn the screen off during calls</string>
     <string name="dpad_screen_off_question">This phone has no proximity sensor, so during a call the screen stays on at the ear and the ear can pull down the status bar. Allow the app to turn the screen off during calls (2 seconds after the call starts, and with the green key)? Android asks for \"device admin\" rights for this, only to lock the screen.</string>

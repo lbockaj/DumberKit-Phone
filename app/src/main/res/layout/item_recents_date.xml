@@ -4,7 +4,8 @@
     android:id="@+id/date_text_view"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/activity_margin"
-    android:layout_marginVertical="@dimen/normal_margin"
+    android:layout_marginHorizontal="@dimen/dpad_list_row_padding_horizontal"
+    android:layout_marginTop="@dimen/medium_margin"
+    android:layout_marginBottom="@dimen/tiny_margin"
     android:textStyle="bold"
     tools:text="4 July, 2030" />

@@ -1,0 +1,5 @@
+• Fixed a call history crash in UTC+8 and similar time zones
+• Number keys in the contacts tab open the search: by text or by numbers (T9)
+• Contact list split by letters, compact rows without photos
+• New icon, faster start without the app icon screen
+• Dialog buttons easier to see right at the start

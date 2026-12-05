@@ -1,0 +1,10 @@
+# Ahead-of-time compiled right after installing or updating (profileinstaller), so the first starts are as fast as
+# the later ones; without it Android compiles the app only after some days of use. The app, Commons and the lists.
+HSPLorg/fossify/phone/**->**(**)**
+Lorg/fossify/phone/**;
+HSPLorg/fossify/commons/**->**(**)**
+Lorg/fossify/commons/**;
+HSPLandroidx/recyclerview/widget/**->**(**)**
+Landroidx/recyclerview/widget/**;
+HSPLandroidx/constraintlayout/widget/**->**(**)**
+Landroidx/constraintlayout/widget/**;
