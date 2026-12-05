@@ -29,7 +29,7 @@
     <string name="dpad_key_digit_hold">Hold 2–9</string>
     <string name="dpad_about_main">Call history, contacts, favorites</string>
     <string name="dpad_key_main_left_right">Switch the tabs: call history, contacts, favorites</string>
-    <string name="dpad_key_main_digits">Start dialing a number</string>
+    <string name="dpad_key_main_digits">History: start dialing a number · Contacts, favorites: search</string>
     <string name="dpad_key_main_ok">History: call back · Contacts: open the contact</string>
     <string name="dpad_key_main_ok_hold">Actions: send SMS, favorites, edit, block, delete…</string>
     <string name="dpad_key_main_call">Call the selected number or contact (nothing selected: dialing)</string>

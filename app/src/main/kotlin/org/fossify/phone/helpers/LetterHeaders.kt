@@ -6,8 +6,10 @@ import android.graphics.Rect
 import android.graphics.Typeface
 import android.util.TypedValue
 import android.view.View
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import org.fossify.commons.extensions.adjustAlpha
+import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.helpers.VIEW_TYPE_GRID
@@ -40,7 +42,7 @@ class LetterHeaders : RecyclerView.ItemDecoration() {
         val context = parent.context
         val dp = context.resources.displayMetrics.density
         val padding = context.resources.getDimension(org.fossify.phone.R.dimen.dpad_list_row_padding_horizontal)
-        textPaint.color = context.getProperPrimaryColor()
+        textPaint.color = readableColor(context.getProperPrimaryColor(), context.getProperTextColor(), context.getProperBackgroundColor())
         textPaint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 13f, context.resources.displayMetrics)
         linePaint.color = context.getProperTextColor().adjustAlpha(0.2f)
         linePaint.strokeWidth = dp
@@ -74,6 +76,17 @@ class LetterHeaders : RecyclerView.ItemDecoration() {
             return false
         }
         return position == 0 || contacts[position].dpadLetter() != contacts[position - 1].dpadLetter()
+    }
+
+    /** The app's color, lightened towards the text color until the small letter stands out (dark green on dark). */
+    private fun readableColor(color: Int, textColor: Int, background: Int): Int {
+        var result = color
+        var ratio = 0f
+        while (ColorUtils.calculateContrast(result, background or 0xFF000000.toInt()) < 4.5 && ratio < 1f) {
+            ratio += 0.1f
+            result = ColorUtils.blendARGB(color, textColor, ratio)
+        }
+        return result
     }
 
     private fun headerHeight(parent: RecyclerView) = (24 * parent.resources.displayMetrics.density).toInt()

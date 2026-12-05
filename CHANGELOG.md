@@ -14,6 +14,7 @@
 - Compact rows without photos in the call history and the contact lists
 - No app icon over the whole screen while the app starts
 - Search results: names starting with the text first
+- About: 0–9 dial in the call history and search in the contacts
 ### Fixed
 - The call history crashed at every start in time zones east of UTC (e.g. UTC+8) when a day's newest call was made
   early in the morning
